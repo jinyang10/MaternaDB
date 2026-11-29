@@ -67,7 +67,7 @@ public class MaternaDb implements AutoCloseable {
                 + "JOIN SETAPPOINT sa ON sa.PRACID = amw.PRACID AND sa.APPOINTID = app.APPOINTID "
                 + "JOIN COUPLE c ON app.CID = c.CID "
                 + "JOIN MOTHERS m ON c.QCHCN = m.QCHCN "
-                + "WHERE amw.PRACID = ? AND app.ADATE = ? "
+                + "WHERE amw.PRACID = ? AND CAST(app.ADATE AS VARCHAR(10)) = ? "
                 + "ORDER BY app.ATIME";
         List<Appointment> rows = new ArrayList<>();
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -91,7 +91,7 @@ public class MaternaDb implements AutoCloseable {
     List<Note> listNotes(String pracId, String date, String healthCard) throws SQLException {
         String sql = "WITH mwInfo(nthpreg, cid) AS ("
                 + "SELECT app.NTHPREG, app.CID FROM ASSIGNEDMW amw, APPOINTMENTS app, COUPLE c "
-                + "WHERE amw.PRACID = ? AND app.ADATE = ? AND c.QCHCN = ? AND c.CID = app.CID) "
+                + "WHERE amw.PRACID = ? AND CAST(app.ADATE AS VARCHAR(10)) = ? AND c.QCHCN = ? AND c.CID = app.CID) "
                 + "SELECT DISTINCT ADATE, NTIME, OBSERV "
                 + "FROM APPOINTMENTS app, mwInfo mwI, NOTES n "
                 + "WHERE app.NTHPREG = mwI.nthpreg AND app.CID = mwI.cid "
@@ -117,7 +117,7 @@ public class MaternaDb implements AutoCloseable {
     List<LabTest> listTests(String pracId, String date, String healthCard) throws SQLException {
         String sql = "WITH mwInfo(nthpreg, cid) AS ("
                 + "SELECT app.NTHPREG, app.CID FROM ASSIGNEDMW amw, APPOINTMENTS app, COUPLE c "
-                + "WHERE amw.PRACID = ? AND app.ADATE = ? AND c.QCHCN = ? AND c.CID = app.CID) "
+                + "WHERE amw.PRACID = ? AND CAST(app.ADATE AS VARCHAR(10)) = ? AND c.QCHCN = ? AND c.CID = app.CID) "
                 + "SELECT DISTINCT PRESCDATE, TESTTYPE, "
                 + "COALESCE(RESULT, 'PENDING') AS RESULT "
                 + "FROM APPOINTMENTS app, mwInfo mwI, TESTS t "
